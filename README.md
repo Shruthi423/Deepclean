@@ -1,122 +1,103 @@
 # Deep Clean
 
-**A safer way to clean up long AI coding sessions and keep the context that matters.**
+**Keep the useful parts of your AI coding sessions. Let go of the rest.**
 
-Long Claude Code and Codex sessions can fill up with repeated requirements, stale decisions, old tool output, and context you no longer need. Deep Clean reviews that session and lets **you** decide what should be archived.
+If you've ever worked in a long Claude Code or Codex session, you've probably repeated instructions, changed your mind, or ended up with a lot of old context. Deep Clean helps you see what might be worth removing and lets you decide what to keep.
 
-Your original session is never overwritten.
+It runs locally, protects important context, and creates a separate cleaned session. Your original session stays exactly as it is.
 
-> **Status: beta · v0.5.0**
+> Beta · v0.5.0
 
-## The 30-second version
+## Get started
 
-```text
-/deepclean  →  review the current session
-exit Claude →  create a cleaned copy
-resume      →  continue from the cleaned session
-```
-
-Deep Clean reads the session file locally, protects important context, and only archives turns you explicitly choose.
-
-### What stays safe?
-
-- your original session stays untouched
-- recent context is protected
-- pinned source-of-truth context is protected
-- compact summaries and structural context are protected
-- cleanup is written as a **new session with a new ID**
-
-If you do not like the cleaned copy, you can go back to the original.
-
----
-
-## Quick start with Claude Code
+You'll need Python 3.10 or newer, Git, and either Claude Code or Codex installed on your computer. You don't need to clone this repository.
 
 ### 1. Install Deep Clean
 
-You need **Python 3.10+**, **Git**, and Claude Code.
+Open your terminal and use the command for your operating system.
+
+**Mac or Linux**
 
 ```bash
-git clone https://github.com/Shruthi423/Deepclean.git
-cd Deepclean
-python3 -m pip install .
+curl -fsSLo install.sh https://raw.githubusercontent.com/Shruthi423/Deepclean/main/install.sh && bash install.sh
 ```
 
-Windows:
+**Windows (PowerShell)**
 
 ```powershell
-py -m pip install .
+Invoke-WebRequest https://raw.githubusercontent.com/Shruthi423/Deepclean/main/install.ps1 -OutFile install.ps1; if ($?) { & .\install.ps1 }
 ```
 
-Check that it installed:
+These commands download and run the installer. If you'd rather read it first, see [the Mac/Linux script](install.sh) or [the Windows script](install.ps1).
+
+The installer sets up Deep Clean in its own Python environment and configures the Claude Code command if it finds Claude Code. It doesn't need administrator access or change your conversations.
+
+If the installer asks you to add a folder to your PATH, follow the instructions it prints. On Windows, your PowerShell execution policy may also need to allow trusted scripts. Open a new terminal after installation.
+
+Check that everything is ready:
 
 ```bash
 deepclean --version
 ```
 
-Expected:
+You should see `deepclean 0.5.0`. If you're having trouble, run `deepclean doctor` to check your setup.
 
-```text
-deepclean 0.5.0
-```
+### 2. Try it on a conversation
 
-### 2. Add the `/deepclean` command
+**If you use Claude Code**
 
-Run once:
-
-```bash
-deepclean --install-claude-command
-```
-
-Restart Claude Code.
-
-### 3. Review your current session
-
-Inside Claude Code, run:
+Restart Claude Code, open a conversation, and type:
 
 ```text
 /deepclean
 ```
 
-This reviews the active session and shows you context that may be worth cleaning.
+Deep Clean will show you which parts of the conversation might be worth reviewing. Nothing is removed yet.
 
-**Nothing is removed at this stage.** `/deepclean` is analysis-only.
+If you installed Claude Code after installing Deep Clean, run `deepclean setup` in your terminal first, then restart Claude Code.
 
-### 4. Clean the session
+**If you use Codex**
 
-When you are ready to clean it:
+Open a terminal in your project folder and run:
 
-1. exit the Claude Code session
-2. stay in the same project folder
-3. run:
+```bash
+deepclean --provider codex --latest --analyze-only
+```
+
+This reviews the latest usable Codex session in that project without changing anything.
+
+### 3. Clean your session when you're ready
+
+Exit Claude Code or Codex first. From the same project folder, run the command for your coding agent:
+
+**Claude Code**
 
 ```bash
 deepclean --provider claude --latest
 ```
 
-Deep Clean will show eligible turns and ask what you want to archive.
-
-When it finishes, it creates a **new cleaned session** and prints a command like:
-
-```text
-claude --resume <new-session-id>
-```
-
-Run that command to continue working from the cleaned copy.
-
-### Want to look before changing anything?
-
-Use:
+**Codex**
 
 ```bash
-deepclean --provider claude --latest --analyze-only
+deepclean --provider codex --latest
 ```
 
-Or preview an actual cleanup without writing a new session:
+Deep Clean will ask which turns you'd like to archive. You can keep everything if you're unsure. After you confirm, it creates a new session and prints the command to resume it. Copy that command into your terminal to continue working.
+
+If you have several sessions in the same project, `--latest` may not be the one you just reviewed. For Claude Code, you can use `--session-id` with the exact session ID instead. You can also provide the exact session file for either provider.
+
+Your original conversation is still there if you ever want to return to it.
+
+### Prefer a different way to install?
+
+If you already use pipx, you can install directly from GitHub:
 
 ```bash
-deepclean --provider claude --latest --dry-run
+pipx install git+https://github.com/Shruthi423/Deepclean.git
+deepclean setup
 ```
+
+PyPI installation is planned but not yet confirmed available.
 
 ---
 
@@ -393,26 +374,9 @@ If Deep Clean cannot determine a stable Codex project path, it refuses project-s
 
 ## Scenario 11: "I already installed Deep Clean and want to update it"
 
-From your cloned repository:
+If you used the installer, run the same installation command again. If you used pipx, run `pipx upgrade deepclean-context`. For a cloned development copy, pull the latest changes and run `python3 -m pip install -e .` from the repository folder.
 
-```bash
-cd Deepclean
-git checkout main
-git pull origin main
-python3 -m pip install .
-```
-
-Then verify:
-
-```bash
-deepclean --version
-```
-
-For development installs:
-
-```bash
-python3 -m pip install -e .
-```
+Check your version with `deepclean --version`.
 
 ---
 
@@ -606,6 +570,8 @@ For the exact Claude Code session currently open, prefer `/deepclean`.
 
 | Option | What it does |
 |---|---|
+| `setup` | Configure supported integrations |
+| `doctor` | Check your installation without changing sessions |
 | `--provider claude` | Use Claude Code sessions |
 | `--provider codex` | Use Codex rollout sessions |
 | `--session-id ID` | Target one exact Claude Code session |
@@ -677,12 +643,7 @@ Run tests:
 python3 -m unittest discover -s tests -v
 ```
 
-GitHub Actions currently tests:
-
-- Ubuntu 24.04
-- Python 3.10
-- Python 3.11
-- Python 3.12
+GitHub Actions is configured to test macOS, Windows and Linux with Python 3.10, 3.11 and 3.12.
 
 ---
 
@@ -698,8 +659,12 @@ GitHub Actions currently tests:
 - exact `CLAUDE_SESSION_ID` expansion depends on the installed Claude Code environment
 - newly written Codex rollouts should be smoke-tested against the installed Codex version before production use
 
-## Updating and uninstalling
+## Uninstalling Deep Clean
 
-Rerun the same installer to update. On macOS/Linux, remove ~/.local/bin/deepclean only if it points to ~/.local/share/deepclean/venv/bin/deepclean, then remove ~/.local/share/deepclean/venv. On Windows, remove the DeepClean venv under LOCALAPPDATA and its Scripts entry from your user PATH. If using pipx, run `pipx uninstall deepclean-context`. Remove the Claude command only if you no longer want it. Session files and pins remain untouched.
+If you used the Mac/Linux installer, remove `~/.local/bin/deepclean` only if it points to `~/.local/share/deepclean/venv/bin/deepclean`, then remove `~/.local/share/deepclean/venv`.
 
-PyPI publishing is planned; the package is not assumed to be available there yet. The manual publish workflow requires a configured PyPI trusted publisher and the pypi GitHub environment.
+On Windows, remove the `DeepClean\\venv` folder under `%LOCALAPPDATA%` and its `Scripts` entry from your user PATH.
+
+If you installed with pipx, run `pipx uninstall deepclean-context`.
+
+You can also remove the Claude command file if you no longer want it. Your sessions and pins are not removed by these steps.
