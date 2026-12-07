@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import shlex
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -191,9 +192,14 @@ def _show_pins(project):
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv in (["setup"], ["doctor"]):
+        from deepclean.setup import setup, doctor
+        return setup() if argv[0] == "setup" else doctor()
     parser = argparse.ArgumentParser(
         prog="deepclean",
         description="Human-reviewed context cleanup for Claude Code and Codex sessions.",
+        epilog="Run deepclean setup to configure integrations or deepclean doctor to diagnose installation.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("path", nargs="?", help="Path to a provider session .jsonl file")
